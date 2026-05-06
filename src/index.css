@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+  font-size: 12px;
+  color: #d6dbe1;
+}
+
+/* Striped pattern for HOLIDAY phase */
+.phase-holiday-stripes {
+  background-image: repeating-linear-gradient(
+    45deg,
+    #3a3f48 0,
+    #3a3f48 4px,
+    #2a2e35 4px,
+    #2a2e35 8px
+  );
+}

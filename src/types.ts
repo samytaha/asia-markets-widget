@@ -25,6 +25,8 @@ export interface PhaseDef {
 export interface Market {
   code: string; // "TYO", "HKG", ...
   name: string;
+  /** ISO 3166-1 alpha-2 country code for flag rendering (e.g., "JP", "HK"). */
+  country: string;
   exchangeTz: string; // IANA TZ
   /** Phases are ordered, non-overlapping, within a single exchange-local day. */
   weeklySchedule: Partial<Record<IsoWeekday, PhaseDef[]>>;

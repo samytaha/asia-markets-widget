@@ -2,9 +2,11 @@ import { DateTime } from 'luxon';
 import type { DisplayWindow } from '../types';
 
 /**
- * Compute the 24h display window anchored to a given hour in the display TZ.
- * For Asia trading-day rendering we anchor at 06:00 so all sessions fit
- * comfortably within the visible band.
+ * Compute the display window anchored to a given hour in the display TZ.
+ *
+ * The default is a 15-hour window starting at 05:00 HKT (05:00–20:00),
+ * which covers all Asia-Pac equity sessions and skips the trader's
+ * after-hours dead zone.
  *
  * If `now` falls before today's anchor in the display TZ, the window starts
  * at yesterday's anchor (so the trader still sees the active sessions).
@@ -12,9 +14,11 @@ import type { DisplayWindow } from '../types';
 export function displayWindowFor(opts: {
   displayTz: string;
   now: Date;
-  anchorHour?: number; // 0..23, default 6
+  anchorHour?: number; // 0..23, default 5
+  windowHours?: number; // 1..24, default 15
 }): DisplayWindow {
-  const anchorHour = opts.anchorHour ?? 6;
+  const anchorHour = opts.anchorHour ?? 5;
+  const windowHours = opts.windowHours ?? 15;
   const nowDt = DateTime.fromJSDate(opts.now, { zone: opts.displayTz });
   let anchor = nowDt.set({
     hour: anchorHour,
@@ -25,7 +29,7 @@ export function displayWindowFor(opts: {
   if (nowDt < anchor) {
     anchor = anchor.minus({ days: 1 });
   }
-  const end = anchor.plus({ hours: 24 });
+  const end = anchor.plus({ hours: windowHours });
   return {
     tz: opts.displayTz,
     start: anchor.toJSDate(),
@@ -59,13 +63,15 @@ export function browserTimeZone(): string {
 }
 
 /**
- * Hour ticks for the 24h window header in the display TZ.
- * Returns the absolute Date for each tick that falls inside the window.
+ * Hour ticks for the display-window header in the display TZ.
+ * Total tick count derives from the actual window length, so non-24h
+ * windows (e.g., 05:00–20:00 HKT) are supported.
  */
 export function hourTicks(win: DisplayWindow, everyHours = 3): Date[] {
   const ticks: Date[] = [];
   const start = DateTime.fromJSDate(win.start, { zone: win.tz });
-  for (let i = 0; i <= 24; i += everyHours) {
+  const totalHours = (win.end.getTime() - win.start.getTime()) / 3_600_000;
+  for (let i = 0; i <= totalHours; i += everyHours) {
     const t = start.plus({ hours: i });
     if (t.toMillis() <= win.end.getTime()) ticks.push(t.toJSDate());
   }

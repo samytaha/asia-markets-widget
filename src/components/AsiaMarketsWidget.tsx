@@ -1,32 +1,38 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { MARKETS } from '../data/markets';
 import { useNow } from '../hooks/useNow';
 import { useDisplayTz } from '../hooks/useDisplayTz';
+import { useClosingBell } from '../hooks/useClosingBell';
 import { displayWindowFor } from '../lib/time';
+import { playBell } from '../lib/sound';
 import { MarketBand } from './MarketBand';
 import { NowLine, TimelineHeader } from './TimelineGrid';
 import { DateTime } from 'luxon';
 import { firstSessionStartMs, getPhasesForDisplayDay } from '../lib/phases';
 
-const GUTTER_WIDTH = 56;
+const GUTTER_WIDTH = 78;
 
 export function AsiaMarketsWidget() {
   const now = useNow(30_000);
-  const { tz, anchorHour } = useDisplayTz();
+  const { tz, anchorHour, windowHours } = useDisplayTz();
+  const [bellEnabled, setBellEnabled] = useState<boolean>(true);
 
   const window = useMemo(
-    () => displayWindowFor({ displayTz: tz, now, anchorHour }),
-    [tz, anchorHour, now],
+    () => displayWindowFor({ displayTz: tz, now, anchorHour, windowHours }),
+    [tz, anchorHour, windowHours, now],
   );
 
   const rows = useMemo(() => {
-    return MARKETS
-      .map((m) => ({ market: m, segments: getPhasesForDisplayDay(m, window) }))
-      .sort(
-        (a, b) =>
-          firstSessionStartMs(a.segments) - firstSessionStartMs(b.segments),
-      );
+    return MARKETS.map((m) => ({
+      market: m,
+      segments: getPhasesForDisplayDay(m, window),
+    })).sort(
+      (a, b) =>
+        firstSessionStartMs(a.segments) - firstSessionStartMs(b.segments),
+    );
   }, [window]);
+
+  useClosingBell(rows, now, bellEnabled);
 
   const tzLabel = DateTime.fromJSDate(now, { zone: tz }).toFormat('ZZZ');
   const nowLabel = DateTime.fromJSDate(now, { zone: tz }).toFormat('HH:mm');
@@ -38,17 +44,25 @@ export function AsiaMarketsWidget() {
         <span className="font-mono uppercase tracking-wide text-text-dim">
           Asia-Pac sessions
         </span>
-        <span className="font-mono text-text">
-          {nowLabel} <span className="text-text-mute">{tzLabel}</span>
+        <span className="flex items-center gap-2 font-mono text-text">
+          <BellToggle
+            enabled={bellEnabled}
+            onToggle={() => {
+              const next = !bellEnabled;
+              setBellEnabled(next);
+              if (next) playBell(0.25); // audible confirmation when enabling
+            }}
+          />
+          <span>
+            {nowLabel} <span className="text-text-mute">{tzLabel}</span>
+          </span>
         </span>
       </div>
 
-      {/* Plot area: header + bands stacked, with now-line overlaid. */}
+      {/* Plot area */}
       <div className="relative flex-1 min-h-0 flex flex-col">
         <TimelineHeader window={window} gutterWidth={GUTTER_WIDTH} />
 
-        {/* Bands area — grows to fill remaining vertical space; each
-            MarketBand uses flex-1 so heights are evenly distributed. */}
         <div className="relative flex-1 min-h-0 flex flex-col">
           {rows.map(({ market, segments }, i) => (
             <MarketBand
@@ -73,6 +87,43 @@ export function AsiaMarketsWidget() {
 
       <Legend />
     </div>
+  );
+}
+
+interface BellToggleProps {
+  enabled: boolean;
+  onToggle: () => void;
+}
+
+function BellToggle({ enabled, onToggle }: BellToggleProps) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className={
+        'inline-flex items-center justify-center rounded px-1 ' +
+        'border border-transparent hover:border-line ' +
+        (enabled ? 'text-accent-now' : 'text-text-mute')
+      }
+      style={{ height: 16, lineHeight: 1 }}
+      title={
+        enabled
+          ? 'Bell ON — alerts 1 min before each closing auction. Click to mute.'
+          : 'Bell muted. Click to enable closing-auction alerts.'
+      }
+      aria-label={enabled ? 'Mute closing-bell alerts' : 'Enable closing-bell alerts'}
+    >
+      <span
+        aria-hidden
+        style={{
+          fontFamily:
+            "'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', emoji",
+          fontSize: 12,
+        }}
+      >
+        {enabled ? '🔔' : '🔕'}
+      </span>
+    </button>
   );
 }
 

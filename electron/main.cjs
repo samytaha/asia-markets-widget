@@ -2,6 +2,10 @@ const { app, BrowserWindow, Menu, Tray, nativeImage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
+// Allow the closing-bell sound to play without prior user interaction.
+// Must be set before app.whenReady().
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 const isDev = !app.isPackaged;
 const DEV_URL = 'http://localhost:5173';
 

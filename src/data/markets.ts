@@ -33,6 +33,7 @@ export const MARKETS: Market[] = [
   {
     code: 'TYO',
     name: 'Japan – Tokyo (TSE)',
+    country: 'JP',
     exchangeTz: 'Asia/Tokyo',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '08:00', end: '09:00', label: 'Itayose pre-open' }, // TODO: verify pre-open window
@@ -50,6 +51,7 @@ export const MARKETS: Market[] = [
   {
     code: 'HKG',
     name: 'Hong Kong (HKEX)',
+    country: 'HK',
     exchangeTz: 'Asia/Hong_Kong',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '09:00', end: '09:20', label: 'POS order input' }, // TODO: verify
@@ -68,6 +70,7 @@ export const MARKETS: Market[] = [
   {
     code: 'SHA',
     name: 'China – Shanghai (SSE)',
+    country: 'CN',
     exchangeTz: 'Asia/Shanghai',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '09:15', end: '09:25', label: 'Opening call auction' },
@@ -85,6 +88,7 @@ export const MARKETS: Market[] = [
   {
     code: 'SHE',
     name: 'China – Shenzhen (SZSE)',
+    country: 'CN',
     exchangeTz: 'Asia/Shanghai',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '09:15', end: '09:25', label: 'Opening call auction' },
@@ -102,6 +106,7 @@ export const MARKETS: Market[] = [
   {
     code: 'TPE',
     name: 'Taiwan (TWSE)',
+    country: 'TW',
     exchangeTz: 'Asia/Taipei',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '08:30', end: '09:00' }, // TODO: verify
@@ -118,6 +123,7 @@ export const MARKETS: Market[] = [
   {
     code: 'KRX',
     name: 'Korea (KRX)',
+    country: 'KR',
     exchangeTz: 'Asia/Seoul',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '08:30', end: '09:00', label: 'Opening call' },
@@ -136,6 +142,7 @@ export const MARKETS: Market[] = [
   {
     code: 'SGX',
     name: 'Singapore (SGX)',
+    country: 'SG',
     exchangeTz: 'Asia/Singapore',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '08:30', end: '09:00' }, // TODO: verify
@@ -153,6 +160,7 @@ export const MARKETS: Market[] = [
   {
     code: 'KLS',
     name: 'Malaysia (Bursa)',
+    country: 'MY',
     exchangeTz: 'Asia/Kuala_Lumpur',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '08:30', end: '09:00' }, // TODO: verify
@@ -170,6 +178,7 @@ export const MARKETS: Market[] = [
   {
     code: 'BKK',
     name: 'Thailand (SET)',
+    country: 'TH',
     exchangeTz: 'Asia/Bangkok',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '09:30', end: '09:55', label: 'T1 pre-open' }, // TODO: verify
@@ -188,6 +197,7 @@ export const MARKETS: Market[] = [
   {
     code: 'JKT',
     name: 'Indonesia (IDX)',
+    country: 'ID',
     exchangeTz: 'Asia/Jakarta',
     weeklySchedule: {
       1: idxMonThu(),
@@ -205,6 +215,7 @@ export const MARKETS: Market[] = [
   {
     code: 'MNL',
     name: 'Philippines (PSE)',
+    country: 'PH',
     exchangeTz: 'Asia/Manila',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '09:15', end: '09:30' }, // TODO: verify
@@ -223,6 +234,7 @@ export const MARKETS: Market[] = [
   {
     code: 'HCM',
     name: 'Vietnam (HOSE)',
+    country: 'VN',
     exchangeTz: 'Asia/Ho_Chi_Minh',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '09:00', end: '09:15', label: 'ATO call auction' },
@@ -240,6 +252,7 @@ export const MARKETS: Market[] = [
   {
     code: 'NSE',
     name: 'India (NSE)',
+    country: 'IN',
     exchangeTz: 'Asia/Kolkata',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '09:00', end: '09:15', label: 'Pre-open call' },
@@ -256,6 +269,7 @@ export const MARKETS: Market[] = [
   {
     code: 'ASX',
     name: 'Australia (ASX)',
+    country: 'AU',
     exchangeTz: 'Australia/Sydney',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '07:00', end: '10:00', label: 'Pre-open' }, // TODO: verify (long pre-open)
@@ -273,6 +287,7 @@ export const MARKETS: Market[] = [
   {
     code: 'NZX',
     name: 'New Zealand (NZX)',
+    country: 'NZ',
     exchangeTz: 'Pacific/Auckland',
     weeklySchedule: weekdays([
       { type: 'PRE_OPEN', start: '09:00', end: '10:00' }, // TODO: verify
@@ -291,6 +306,7 @@ export const MARKETS: Market[] = [
   {
     code: 'NXT',
     name: 'Korea – Nextrade (ATS)',
+    country: 'KR',
     exchangeTz: 'Asia/Seoul',
     weeklySchedule: weekdays([
       { type: 'CONTINUOUS', start: '08:00', end: '08:50', label: 'Pre-market session' },

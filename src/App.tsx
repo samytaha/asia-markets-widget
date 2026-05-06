@@ -2,7 +2,7 @@ import { AsiaMarketsWidget } from './components/AsiaMarketsWidget';
 
 export default function App() {
   return (
-    <div className="min-h-full w-full p-3 bg-bg">
+    <div className="h-screen w-screen p-2 bg-bg">
       <AsiaMarketsWidget />
     </div>
   );

@@ -8,7 +8,6 @@ interface Props {
   segments: PhaseSegment[];
   window: DisplayWindow;
   now: Date;
-  bandHeight: number;
   gutterWidth: number;
   /** "below" for top-half rows, "above" for bottom-half — avoids clipping. */
   tooltipSide: 'above' | 'below';
@@ -19,7 +18,6 @@ export function MarketBand({
   segments,
   window: win,
   now,
-  bandHeight,
   gutterWidth,
   tooltipSide,
 }: Props) {
@@ -27,13 +25,10 @@ export function MarketBand({
   const dotColor = phaseHex(current?.type ?? 'CLOSED');
 
   return (
-    <div
-      className="flex items-stretch border-b border-line-soft last:border-b-0"
-      style={{ height: bandHeight }}
-    >
+    <div className="flex items-stretch border-b border-line-soft last:border-b-0 flex-1 min-h-[12px]">
       <div
-        className="flex items-center gap-1.5 pl-1 pr-2 select-none"
-        style={{ width: gutterWidth, minWidth: gutterWidth }}
+        className="flex items-center gap-1.5 pl-1 pr-2 select-none flex-none"
+        style={{ width: gutterWidth }}
         title={`${market.name} • ${phaseLabel(current?.type ?? 'CLOSED')}`}
       >
         <span

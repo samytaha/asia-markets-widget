@@ -4,11 +4,10 @@ import { useNow } from '../hooks/useNow';
 import { useDisplayTz } from '../hooks/useDisplayTz';
 import { displayWindowFor } from '../lib/time';
 import { MarketBand } from './MarketBand';
-import { TimelineGrid } from './TimelineGrid';
+import { NowLine, TimelineHeader } from './TimelineGrid';
 import { DateTime } from 'luxon';
 import { firstSessionStartMs, getPhasesForDisplayDay } from '../lib/phases';
 
-const BAND_HEIGHT = 14;
 const GUTTER_WIDTH = 56;
 
 export function AsiaMarketsWidget() {
@@ -17,15 +16,9 @@ export function AsiaMarketsWidget() {
 
   const window = useMemo(
     () => displayWindowFor({ displayTz: tz, now, anchorHour }),
-    // The window only changes when tz/anchor change OR when `now` crosses
-    // the anchor hour boundary; recomputing every tick is cheap (3 luxon
-    // calls) so we keep the dep simple.
     [tz, anchorHour, now],
   );
 
-  // Compute segments once per market and sort rows by earliest live phase
-  // in the display window — markets that open earliest in the trading day
-  // appear at the top.
   const rows = useMemo(() => {
     return MARKETS
       .map((m) => ({ market: m, segments: getPhasesForDisplayDay(m, window) }))
@@ -35,18 +28,13 @@ export function AsiaMarketsWidget() {
       );
   }, [window]);
 
-  const bandsHeight = MARKETS.length * BAND_HEIGHT;
-
   const tzLabel = DateTime.fromJSDate(now, { zone: tz }).toFormat('ZZZ');
   const nowLabel = DateTime.fromJSDate(now, { zone: tz }).toFormat('HH:mm');
 
   return (
-    <div
-      className="relative inline-block bg-bg-soft border border-line rounded font-sans text-text"
-      style={{ width: 460 }}
-    >
+    <div className="relative h-full w-full flex flex-col bg-bg-soft border border-line rounded font-sans text-text overflow-hidden">
       {/* Title bar */}
-      <div className="flex items-center justify-between px-2 py-1 border-b border-line text-xxs">
+      <div className="flex items-center justify-between px-2 py-1 border-b border-line text-xxs flex-none">
         <span className="font-mono uppercase tracking-wide text-text-dim">
           Asia-Pac sessions
         </span>
@@ -55,15 +43,13 @@ export function AsiaMarketsWidget() {
         </span>
       </div>
 
-      {/* Plot area: header + bands stacked, with now-line + ticks overlaid. */}
-      <div className="relative">
-        <TimelineGrid
-          window={window}
-          gutterWidth={GUTTER_WIDTH}
-          bandsHeight={bandsHeight}
-          now={now}
-        />
-        <div className="relative">
+      {/* Plot area: header + bands stacked, with now-line overlaid. */}
+      <div className="relative flex-1 min-h-0 flex flex-col">
+        <TimelineHeader window={window} gutterWidth={GUTTER_WIDTH} />
+
+        {/* Bands area — grows to fill remaining vertical space; each
+            MarketBand uses flex-1 so heights are evenly distributed. */}
+        <div className="relative flex-1 min-h-0 flex flex-col">
           {rows.map(({ market, segments }, i) => (
             <MarketBand
               key={market.code}
@@ -71,12 +57,13 @@ export function AsiaMarketsWidget() {
               segments={segments}
               window={window}
               now={now}
-              bandHeight={BAND_HEIGHT}
               gutterWidth={GUTTER_WIDTH}
               tooltipSide={i < rows.length / 2 ? 'below' : 'above'}
             />
           ))}
+          <NowLine window={window} now={now} gutterWidth={GUTTER_WIDTH} />
         </div>
+
         {/* Vertical separator between gutter and band area. */}
         <div
           className="pointer-events-none absolute top-0 bottom-0 w-px bg-line"
@@ -84,7 +71,6 @@ export function AsiaMarketsWidget() {
         />
       </div>
 
-      {/* Compact phase legend */}
       <Legend />
     </div>
   );
@@ -102,7 +88,7 @@ function Legend() {
     { label: 'Hol',    hex: '#3a3f48', striped: true },
   ];
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-2 py-1 border-t border-line text-[10px] text-text-dim font-mono">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-2 py-1 border-t border-line text-[10px] text-text-dim font-mono flex-none">
       {items.map((it) => (
         <span key={it.label} className="inline-flex items-center gap-1">
           <span

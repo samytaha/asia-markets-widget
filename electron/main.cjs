@@ -1,18 +1,56 @@
 const { app, BrowserWindow, Menu, Tray, nativeImage } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs');
 
 const isDev = !app.isPackaged;
 const DEV_URL = 'http://localhost:5173';
 
+const STATE_FILE = path.join(app.getPath('userData'), 'window-state.json');
+
+const DEFAULT_BOUNDS = { width: 600, height: 420 };
+const MIN_SIZE = { minWidth: 360, minHeight: 280 };
+
 let mainWindow = null;
 let tray = null;
 
+function loadWindowState() {
+  try {
+    const raw = fs.readFileSync(STATE_FILE, 'utf8');
+    const s = JSON.parse(raw);
+    if (
+      typeof s?.width === 'number' &&
+      typeof s?.height === 'number' &&
+      s.width >= MIN_SIZE.minWidth &&
+      s.height >= MIN_SIZE.minHeight
+    ) {
+      return s;
+    }
+  } catch {
+    /* first launch — no saved state */
+  }
+  return null;
+}
+
+function saveWindowState(win) {
+  if (!win || win.isDestroyed()) return;
+  try {
+    const bounds = win.getBounds();
+    fs.writeFileSync(STATE_FILE, JSON.stringify(bounds));
+  } catch {
+    /* user-data dir not writable — ignore */
+  }
+}
+
 function createWindow() {
+  const saved = loadWindowState();
   mainWindow = new BrowserWindow({
-    width: 490,
-    height: 350,
-    minWidth: 400,
-    minHeight: 260,
+    width: saved?.width ?? DEFAULT_BOUNDS.width,
+    height: saved?.height ?? DEFAULT_BOUNDS.height,
+    x: saved?.x,
+    y: saved?.y,
+    minWidth: MIN_SIZE.minWidth,
+    minHeight: MIN_SIZE.minHeight,
+    resizable: true,
     alwaysOnTop: true,
     autoHideMenuBar: true,
     backgroundColor: '#0b0d10',
@@ -24,7 +62,6 @@ function createWindow() {
     },
   });
 
-  // Suppress the default menu bar (no File/Edit/Help on a trader widget).
   Menu.setApplicationMenu(null);
 
   if (isDev) {
@@ -33,14 +70,24 @@ function createWindow() {
     mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
   }
 
+  // Persist size/position so the trader's preferred footprint survives restarts.
+  // Throttle via a debounce so resize-storms don't hammer disk.
+  let saveTimer;
+  const queueSave = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveWindowState(mainWindow), 400);
+  };
+  mainWindow.on('resize', queueSave);
+  mainWindow.on('move', queueSave);
+  mainWindow.on('close', () => saveWindowState(mainWindow));
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
 }
 
 function buildTray() {
-  // Use the default empty image — Electron will fall back to its built-in icon.
-  // Replacing this with a real .ico/.png is a quality-of-life polish for v2.
+  // Default empty image — Electron falls back to its built-in icon.
+  // Replacing with a real .ico is a v2 polish item.
   const icon = nativeImage.createEmpty();
   tray = new Tray(icon);
   const menu = Menu.buildFromTemplate([
@@ -73,7 +120,6 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  // On Windows/Linux, quit when the widget window is closed.
   if (process.platform !== 'darwin') app.quit();
 });
 

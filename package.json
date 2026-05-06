@@ -1,7 +1,7 @@
 {
   "name": "asia-markets-widget",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -12,6 +12,7 @@
     "package": "npm run build && electron-builder"
   },
   "dependencies": {
+    "country-flag-icons": "^1.6.17",
     "luxon": "^3.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

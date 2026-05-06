@@ -1,7 +1,7 @@
 import type { DisplayWindow, Market, PhaseSegment } from '../types';
 import { activePhase, phaseLabel } from '../lib/phases';
 import { phaseHex } from '../lib/colors';
-import { flagEmoji } from '../lib/flags';
+import { Flag } from './Flag';
 import { PhaseSegmentView } from './PhaseSegment';
 
 interface Props {
@@ -37,17 +37,8 @@ export function MarketBand({
           className="inline-block rounded-full"
           style={{ width: 6, height: 6, backgroundColor: dotColor }}
         />
-        <span
-          aria-label={`${market.country} flag`}
-          className="leading-none"
-          style={{
-            fontFamily:
-              "'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', emoji",
-            fontSize: 13,
-          }}
-        >
-          {flagEmoji(market.country)}
-        </span>
+        <Flag country={market.country} title={market.name} />
+
         <span className="font-mono text-[11px] text-text">{market.code}</span>
       </div>
 

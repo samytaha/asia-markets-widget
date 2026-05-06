@@ -1,10 +1,12 @@
 node_modules
 dist
+release
 .DS_Store
 *.log
 
 # TypeScript incremental build cache
 *.tsbuildinfo
 
-# Local Claude Code permission grants — user-specific, don't share
+# Local Claude Code permission grants and runtime — user-specific, don't share
 .claude/settings.local.json
+.claude/scheduled_tasks.lock

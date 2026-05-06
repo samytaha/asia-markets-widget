@@ -11,10 +11,24 @@ wide, ~250px tall, no chrome, no animations beyond the now-line and tooltip.
 
 ```bash
 npm install
-npm run dev      # dev server at http://localhost:5173
-npm run build    # production bundle in dist/
-npm run preview  # serve dist/ locally
+npm run dev          # dev server at http://localhost:5173
+npm run build        # production bundle in dist/
+npm run preview      # serve dist/ locally
+npm run electron:start   # run the desktop shell against the existing dist/ build
+npm run package          # build dist/ + produce release/Asia-Pac Markets Widget Setup x.y.z.exe
 ```
+
+## Desktop installer
+
+`npm run package` runs `electron-builder` and produces an unsigned NSIS
+installer in `release/`. Double-clicking it adds Start Menu + Desktop
+shortcuts and registers an uninstaller. The widget runs always-on-top
+by default; right-click the system-tray icon to toggle that or quit.
+
+Because the installer is unsigned, Windows SmartScreen will warn on
+first launch — click **More info → Run anyway**. To eliminate the
+warning, sign the build with a code-signing certificate via
+[`electron-builder`'s codeSign options](https://www.electron.build/code-signing).
 
 ## Architecture
 
